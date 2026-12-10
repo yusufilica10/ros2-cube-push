@@ -1,3 +1,38 @@
+# Güncel doğrulama 8 Aralık 2026
+
+**BAŞARILI: 3/3 teslim, 381.58 gerçek saniye (6 dakika 21,58 saniye).**
+
+Normal yarışma başlangıcından, Gazebo açık ve RViz kapalı tam otonom koşudur.
+480 gerçek saniyelik süre sınırı korunmuştur; 98.42 saniye pay kalmıştır.
+Görev başladıktan sonra elle sürüş veya nesne yerleştirme yapılmamıştır.
+
+- Görev: `docs/runs/red_safe_full/mission.json`, COMPLETE, hata yok.
+- Bağımsız fizik kontrolü: `docs/runs/red_safe_full/physical_check.json`, 3/3.
+  Her küpün döndürülmüş sekiz köşesi doğru hedef sınırları içindedir.
+- Günlük ve gerçek/simülasyon süreleri: aynı klasörde `launch.log`, `timing.jsonl`.
+- 20 test kontrolü: 0 hata, 0 başarısızlık.
+
+## Kırmızı ve diğer teslimler için düzeltmeler
+
+Kırmızı (1.75, -0.55) ve (1.75, 0.75) dünya ara noktalarından geçerek yeşilin
+solundan yukarı çıkar. Doğrulanmış teslim alanları kamera gözlemi eskise de
+kalıcı olarak maliyet haritasında ayrılır. Ara noktalara yaklaşırken frenlenir;
+yeni yaklaşma konumu için durmuş küp yeniden kamerayla gözlenir.
+Gerçek hata karesindeki yan yüzey kenarı üst yüzeye karışıyordu. V alt sınırı
+200 yapıldı; 18 cm geometrisi ve kırpılma denetimleri korunuyor.
+
+Ayrı geliştirme testi `docs/runs/red_clearance/result.json`: yeşil ve mavi önceden
+hedeflere yerleştirildi; kırmızının son bölümü çalıştırıldı. 6173 fizik karesinde
+yeşil ve mavinin en büyük yatay yer değiştirmesi 0 m, üç küp de hedef içinde.
+Bu kısmi test tam yarışma süresi kanıtı değildir; tam süre kanıtı yukarıdaki koşudur.
+
+Önceki başarısız tam koşular da korunur: `red_safe_full_slow` süre aşımı,
+`red_safe_full_before_braking` ara noktada kayma/kamera kaybı,
+`red_safe_full_before_mask` gerçek kırmızı üst yüzey maskesi hatası.
+Sonuç tek başarılı güncel tam koşuyu kanıtlar; tekrar başarı oranı ölçülmedi.
+
+---
+
 # Görüntülü otonom görev doğrulaması — 24 Kasım 2026
 
 **BAŞARILI: 3/3 teslim, 422,31 gerçek saniye (7 dakika 2,31 saniye).**
@@ -74,3 +109,17 @@ Yeni koşu için simülasyonun tamamını kapatıp yeniden açın. Resmi görevd
 başladıktan sonra teleop, RViz hedefi, yazılım/poz değişikliği ve küp taşıma yoktur.
 Ders PDF’si gerçek/simülasyon saati ayrımını açıkça belirtmez; bu uygulama daha
 sıkı olan gerçek süre yorumuyla test edilmiştir. Hocadan ayrım ayrıca teyit edilebilir.
+
+## 11 Aralık 2026 tekrar koşuları
+
+Batı koridorunda hazırlık pozu, küpü ortalayan düşük hızlı yaklaşma ve geçit
+merkezlerinden seyir ile iki temiz başlangıçta 3/3 teslim doğrulandı.
+[Kayıtlar](runs/2026-12-11/) görev durumunu, Gazebo sekiz köşe kontrolünü ve
+örneklenen pozlardan hesaplanan temas ve mesafe sonuçlarını içerir.
+
+| Koşu | Süre | En küçük robot-duvar aralığı |
+| --- | ---: | ---: |
+| 1 | 166,65 s | 15,3 cm |
+| 2 | 180,66 s | 5,7 cm |
+
+İki koşuda duvar çarpması ve itiş dışında küp teması gözlenmedi.

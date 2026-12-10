@@ -1,0 +1,81 @@
+{
+  "contacts_outside_commanded_push": {},
+  "contacts_with_previously_delivered_cubes": {
+    "green_cube": 0,
+    "blue_cube": 0
+  },
+  "frames": 11247,
+  "minimum_robot_wall_separating_axis_gap_m": [
+    0.05686430467418924,
+    {
+      "frame": 6117,
+      "pose": [
+        1.2153832034752008,
+        -0.6307644579015235,
+        -2.607500388385414
+      ]
+    }
+  ],
+  "minimum_cube_wall_separating_axis_gap_m": {
+    "red_cube": 0.32996049261065263,
+    "green_cube": 0.30518732890883676,
+    "blue_cube": 0.3020016325016311
+  },
+  "minimum_cube_cube_separating_axis_gap_m": [
+    0.43854317233935514,
+    [
+      "red_cube",
+      "green_cube",
+      9680
+    ]
+  ],
+  "first_robot_cube_contacts": {
+    "green_cube": {
+      "frame": 1089,
+      "pose": [
+        -1.937829745098903,
+        0.04779195854173866,
+        -0.13715739548050856
+      ],
+      "cube": [
+        -1.5998373966452564,
+        -0.00010180637428639771,
+        -0.001105614483706009
+      ],
+      "travel_before_contact_m": 0.00019184469974240463
+    },
+    "blue_cube": {
+      "frame": 4418,
+      "pose": [
+        -1.9334361696226912,
+        -1.3215274766241611,
+        0.35258106429248065
+      ],
+      "cube": [
+        -1.5995607980936664,
+        -1.1997180876732485,
+        0.0026326306592679444
+      ],
+      "travel_before_contact_m": 0.0005218935470971084
+    },
+    "red_cube": {
+      "frame": 8005,
+      "pose": [
+        -1.930415615561044,
+        1.3357415729589872,
+        -0.38603197969034747
+      ],
+      "cube": [
+        -1.6,
+        1.2,
+        2.3452910503529376e-18
+      ],
+      "travel_before_contact_m": 0.0
+    }
+  },
+  "robot_cube_contact_samples": {
+    "green_cube": 965,
+    "blue_cube": 1111,
+    "red_cube": 1387
+  }
+}

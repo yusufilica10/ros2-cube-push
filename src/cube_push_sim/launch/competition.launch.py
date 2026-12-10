@@ -6,6 +6,7 @@ from launch.actions import DeclareLaunchArgument,IncludeLaunchDescription,SetEnv
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
+from launch.conditions import IfCondition
 
 
 def generate_launch_description():
@@ -21,8 +22,10 @@ def generate_launch_description():
         SetEnvironmentVariable('ROS_DOMAIN_ID',LaunchConfiguration('domain_id')),
         DeclareLaunchArgument('headless',default_value='false'),
         DeclareLaunchArgument('rviz',default_value='true'),
+        DeclareLaunchArgument('mission',default_value='true'),
         include('sim.launch.py',{'headless':LaunchConfiguration('headless')}),
         include('navigation.launch.py',{'rviz':LaunchConfiguration('rviz')}),
         include('perception.launch.py',{}),
-        Node(package='cube_push_sim',executable='mission',parameters=[{'use_sim_time':True}],output='screen'),
+        Node(package='cube_push_sim',executable='mission',parameters=[{'use_sim_time':True}],output='screen',
+             condition=IfCondition(LaunchConfiguration('mission'))),
     ])

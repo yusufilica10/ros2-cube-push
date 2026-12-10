@@ -1,24 +1,45 @@
 # ISTUN — Otonom küp itme (ROS 2)
 
-Sabit 6×4 m yarışma arenasında SLAM, AMCL/Nav2 ve RGB kamera tabanlı
-üç renkli küp itme uygulaması. **24 Kasım 2026 tarihli otonom testte 3/3 teslim,
-422,31 gerçek saniyede (7 dakika 2 saniye), Gazebo penceresi açıkken bağımsız fizik kontrolüyle doğrulandı.**
+Sabit 6 × 4 m yarışma arenasında SLAM Toolbox ile haritalama, AMCL/Nav2 ile
+navigasyon ve RGB kamera ile üç renkli küpün otonom teslimi. 11 Aralık 2026
+tarihli iki ardışık koşuda 3/3 teslim 166,65 ve 180,66 gerçek saniyede
+doğrulandı. Gazebo konum örneklerinde duvar çarpması ve görev dışı küp teması
+görülmedi. Bu süre üç saniyelik hazır olma kontrolünden sonra başlar.
 
-## Ortam
+## Doğrulanan yazılım yığını
 
-- Ubuntu 26.04.1 LTS, ROS 2 Lyrical
-- Gazebo Jetty / gz-sim 10.5.0, ros_gz 3.0.10
-- SLAM Toolbox 2.10.0, Navigation2 1.5.2, OpenCV 4.10.0
+| Bileşen | Sürüm |
+| --- | --- |
+| Ubuntu | 26.04 LTS (Resolute, amd64) |
+| ROS 2 | Lyrical Luth |
+| Gazebo | Jetty, gz-sim 10.7.0 |
+| ROS–Gazebo köprüsü | ros_gz 3.0.12 |
+| SLAM Toolbox | 2.10.0 |
+| Navigation2 | 1.5.3 |
+| RViz | 15.3.1 |
+| OpenCV / Python | 4.10.0 / 3.14 |
+| İletişim | Cyclone DDS 11.0.1, rmw_cyclonedds_cpp 4.1.6 |
 
-Kullanıcının tercihiyle Lyrical/Jetty kullanılıyor. Ders PDF'si 24.04/Jazzy/Harmonic
-veya 22.04/Humble/Fortress belirtiyor; bu sürüm farkı ders tesliminde açıklanmalı.
-Arena duvarları, küp ölçüleri/başlangıçları ve hedef koordinatları PDF'ye göredir.
-Hedeflerin pastel rengi algılamada küplerden ayrılır; ölçü ve konumları değişmez.
+Ders brief’inde 24.04/Jazzy/Harmonic ve 22.04/Humble/Fortress seçenekleri
+veriliyor. Ölçümler Lyrical/Jetty üzerinde alındı. Ders için sürüm kabulü
+ders sorumlusuyla teyit edilmelidir.
 
-## Derleme
+## Yeni makinede derleme
+
+Ubuntu 26.04 için [ROS 2 Lyrical kurulum kılavuzu](https://docs.ros.org/en/lyrical/Installation/Ubuntu-Install-Debs.html)
+üzerinden ROS 2 APT deposunu ekleyin. ROS Desktop, ROS/Gazebo köprüsü ve
+derleme araçlarını kurun. Paket manifestindeki SLAM Toolbox, Nav2, RViz,
+Cyclone DDS, OpenCV ve diğer bağımlılıkları `rosdep` kurar.
 
 ```bash
-cd ~/Desktop/ros2_ws
+sudo apt update
+sudo apt install ros-lyrical-desktop ros-lyrical-ros-gz python3-rosdep   python3-colcon-common-extensions build-essential cmake
+sudo rosdep init  # yalnızca ilk kurulumda
+rosdep update
+```
+
+```bash
+cd /path/to/ros2_ws
 source /opt/ros/lyrical/setup.bash
 rosdep install --from-paths src --ignore-src -r -y
 colcon build --symlink-install --packages-select cube_push_sim
@@ -39,9 +60,27 @@ bash tools/install_middleware_local.sh
 
 `env.sh` yerel kurulumu otomatik bulur; `.vendor/` Git deposuna girmez.
 
-Bu makinede gerekli paketler kurulu. Her yeni terminalde `source ./env.sh`
+Her yeni terminalde `source ./env.sh`
 çalıştırın; ROS 2, çalışma alanı ve proje iletişim ayarlarını (domain 47, Cyclone DDS) yükler. Python çalıştırılabilirlerinde değişiklikten sonra yeniden derleyin;
 CMake RENAME ile kurulan dosyalar symlink-install'da da kopyalanabilir.
+
+## Bu bilgisayarda yerel kurulumla açma
+
+Bu bölüm mevcut Linux kullanıcı kurulumu içindir. Kaynak arşiviyle birlikte
+dağıtılan bağımlılıklar üstteki standart kurulum yoluyla kurulur.
+
+```bash
+cd ~/Downloads/rosros/ros2_ws
+python3 tools/stop_simulation.py
+.vendor/lyrical/run env QT_QPA_PLATFORM=xcb ros2 launch cube_push_sim competition.launch.py
+```
+
+İkinci terminalde aynı dizine geçin. Nav2 hazır mesajından sonra:
+
+```bash
+.vendor/lyrical/run ros2 service call /mission/start std_srvs/srv/Trigger '{}'
+.vendor/lyrical/run ros2 topic echo /mission/status --field data --full-length
+```
 
 ## Tek komutla hazırlık
 
@@ -49,11 +88,16 @@ CMake RENAME ile kurulan dosyalar symlink-install'da da kopyalanabilir.
 iki kere açmayın. Workspace kökünde:
 
 ```bash
+python3 tools/stop_simulation.py
 source ./env.sh
 ros2 launch cube_push_sim competition.launch.py
 ```
 
-Sanal makinede saat dağıtımı 50 Hz, teker eklem yayını 20 Hz ile sınırlıdır;
+Kapatma aracı yalnızca bu çalışma alanının süreçlerini ve onların alt süreçlerini
+hedefler; önceki koşudan kalan Gazebo görüntüleyicilerini de kapatır. Listeyi
+değişiklik yapmadan görmek için `python3 tools/stop_simulation.py --dry-run` kullanın.
+
+Simülasyonda saat dağıtımı 50 Hz, teker eklem yayını 20 Hz ile sınırlıdır;
 fizik adımı ve sensör ölçüm sıklıkları korunur.
 
 Nav2, sensörler yayın yapmaya başladıktan sonra otomatik hazırlanır. Görev
@@ -147,7 +191,7 @@ veriyi okumaz. Sayaç yalnızca merkez konumuna bakmaz.
 
 Doğrulanmış kontroller: paket derlemesi, SDF/URDF dönüşümü, renk/üst yüzey
 geometrisi ve sınır testleri; kayıtlı haritada kısa Nav2 hedefi. Son tamamlanan üç küplük
-fizik testinde 3/3 teslim 422,31 gerçek saniyede doğrulandı (Gazebo açık, RViz kapalı).
+fizik testinde 3/3 teslim 381,58 gerçek saniyede doğrulandı (Gazebo açık, RViz kapalı).
 Bu sonuç tek tam koşunun kanıtıdır. Güncel ayrıntılar ve bağımsız kontrol:
 `docs/VALIDATION.md`.
 Eski ön kamera örneği `docs/cube_detection_live.png`, kısa Nav2 action çıktısı
@@ -161,5 +205,23 @@ Eski ön kamera örneği `docs/cube_detection_live.png`, kısa Nav2 action çık
 - Kurulu nav2_bringup Lyrical nav2_params.yaml (Apache-2.0): Nav2 ayarlarının başlangıç kaynağı
 - https://github.com/ros-navigation/navigation2
 
-Güncel görüntülü sürüm yedeği: `artifacts/cube_push_sim_gui_20261124.zip`.
+24 Kasım görüntülü sürüm yedeği: `artifacts/cube_push_sim_gui_20261124.zip`.
 Eski `cube_push_sim_20261124.zip`, önceki ekransız test sürümüdür.
+
+Güncel tam koşu kanıtı: `docs/runs/red_safe_full/`. Kırmızı yeşilin solundan
+geçer; teslim edilmiş alanlar ayrılır ve ara hedeflerde frenlenir. Gerçek
+kamera karesiyle yan yüzey maskesi hatası regresyon testine alınmıştır.
+Rapor taslağı: `output/pdf/ROS2_Kup_Itme_Teknik_Rapor_Taslak.pdf`.
+Ekip alanları ve gerçek RViz ekran görüntüsü teslim öncesi tamamlanmalıdır.
+
+
+## Tam koşu sonuçları
+
+| Koşu | Teslim | Görev süresi | En küçük robot–duvar aralığı |
+| --- | ---: | ---: | ---: |
+| 11 Aralık, düzeltme sonrası | 3/3 | 166,65 s | 15,3 cm |
+| 11 Aralık, sıfırdan tekrar | 3/3 | 180,66 s | 5,7 cm |
+
+Aralık, örneklenen Gazebo pozlarından robot ve duvar geometrileriyle
+hesaplanan en küçük ayırıcı eksen mesafesidir. Bağımsız teslim kontrolü
+her küpün sekiz köşesini eşleşen hedefin sınırlarıyla karşılaştırır.

@@ -6,7 +6,7 @@ import unittest
 import cv2
 import numpy as np
 from cube_geometry import project_top,detect_cubes,detect_zones,bearing_candidates
-from mission import delivered_inside,wrap,Mission,zone_relative_error
+from mission import delivered_inside,wrap,Mission,zone_relative_error,push_route,waypoint_push_speed
 from evaluate_run import evaluate
 K=np.array([160.,0,160.,0,160.,120.,0,0,1.])
 
@@ -17,6 +17,68 @@ def image_of_cube(color,center=(.50,0),angle=.2):
     return image
 
 class DetectionTest(unittest.TestCase):
+    def test_real_rotated_red_side_fringe_does_not_hide_top(self):
+        image=cv2.imread(str(Path(__file__).parent/'fixtures/red_side_fringe.png'))
+        detections=detect_cubes(image,K)
+        self.assertEqual([d['color'] for d in detections],['red'])
+        self.assertAlmostEqual(detections[0]['position_base']['x'],.652,delta=.02)
+        self.assertAlmostEqual(detections[0]['position_base']['y'],-.006,delta=.015)
+        np.testing.assert_allclose(detections[0]['top_size_m'],(.18,.18),atol=.01)
+    def test_waypoint_brakes_with_delayed_camera_and_drive_deceleration(self):
+        # 200 ms old feedback and the URDF's 0.5 m/s² acceleration/deceleration.
+        # An instant zero command at the waypoint would coast past it.
+        x=0.;v=0.;history=[0.]*11;stopped=False;target=1.
+        for _ in range(2000):
+            remaining=target-history[-11]
+            stopped=stopped or remaining<.06
+            requested=0. if stopped else waypoint_push_speed(.4,remaining)
+            v+=max(-.5*.02,min(.5*.02,requested-v));x+=v*.02;history.append(x)
+            if stopped and v<1e-6:break
+        self.assertTrue(stopped)
+        self.assertGreater(x,target-.08)
+        self.assertLess(x,target+.03)
+    def test_confirmed_target_remains_reserved_without_camera_observation(self):
+        from types import SimpleNamespace
+        from unittest.mock import Mock
+        from rclpy.time import Time
+        from sensor_msgs_py import point_cloud2
+        publisher=Mock()
+        fake=SimpleNamespace(delivered=['green'],active='red',mode='nav',observations={},cloud=publisher,
+                             world=lambda x,y:(x+2.4,y+1.4),
+                             get_clock=lambda:SimpleNamespace(now=lambda:Time()))
+        Mission.publish_obstacles(fake)
+        msg=publisher.publish.call_args.args[0]
+        points=np.array([tuple(p) for p in point_cloud2.read_points(msg,field_names=('x','y','z'))])
+        target_points = points[points[:, 0] > 4]
+        self.assertEqual(len(target_points), 169)
+        np.testing.assert_allclose(target_points[:, :2].min(axis=0), (4.45, 1.1), atol=1e-6)
+        np.testing.assert_allclose(target_points[:, :2].max(axis=0), (5.05, 1.7), atol=1e-6)
+        self.assertEqual(len(points[points[:, 0] < 1]), 50)
+        fake.mode = 'push'
+        Mission.publish_obstacles(fake)
+        msg = publisher.publish.call_args.args[0]
+        points = np.array([tuple(p) for p in point_cloud2.read_points(msg, field_names=('x','y','z'))])
+        self.assertEqual(len(points[points[:, 0] < 1]), 25)
+    def test_red_push_sweeps_clear_of_delivered_green_and_blue(self):
+        # Protect the whole legal target squares, not one lucky cube position.
+        route=push_route('red')[1:]+[(2.35,1.2)]
+        zones=[(2.05,2.65,-.3,.3),(2.05,2.65,-1.5,-.9)]
+        for start,end in zip(route,route[1:]):
+            delta=np.array(end)-start;unit=delta/np.linalg.norm(delta)
+            side=np.array([-unit[1],unit[0]])
+            for t in np.linspace(0,1,101):
+                cube=np.array(start)+t*delta
+                robot=cube-.4*unit
+                corners=np.array([robot+x*unit+y*side for x in [-.2,.36] for y in [-.17,.17]])
+                # Include a 3 cm lateral/position allowance around the robot.
+                lo=corners.min(axis=0)-.03;hi=corners.max(axis=0)+.03
+                for xmin,xmax,ymin,ymax in zones:
+                    self.assertTrue(hi[0]<xmin or lo[0]>xmax or hi[1]<ymin or lo[1]>ymax,
+                                    f'Red robot sweep enters delivered zone at {cube}')
+                    self.assertTrue(cube[0]+.09*np.sqrt(2)+.03<xmin or
+                                    cube[0]-.09*np.sqrt(2)-.03>xmax or
+                                    cube[1]+.09*np.sqrt(2)+.03<ymin or
+                                    cube[1]-.09*np.sqrt(2)-.03>ymax)
     def test_clipped_cube_keeps_bearing_without_invented_position(self):
         im=np.zeros((240,320,3),np.uint8)
         cv2.rectangle(im,(285,85),(319,145),(0,255,0),-1)

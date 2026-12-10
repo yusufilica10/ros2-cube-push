@@ -27,7 +27,7 @@ def bearing_candidates(bgr,k,camera_pitch=.95,min_area=25):
     hsv=cv2.cvtColor(bgr,cv2.COLOR_BGR2HSV);result=[]
     for color,bands in {'red':[(0,10),(170,179)],'green':[(35,85)],'blue':[(95,135)]}.items():
         mask=np.zeros(hsv.shape[:2],np.uint8)
-        for lo,hi in bands:mask|=cv2.inRange(hsv,(lo,100,170),(hi,255,255))
+        for lo,hi in bands:mask|=cv2.inRange(hsv,(lo,100,200),(hi,255,255))
         mask=cv2.morphologyEx(mask,cv2.MORPH_OPEN,np.ones((3,3),np.uint8))
         contours,_=cv2.findContours(mask,cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_SIMPLE)
         for contour in contours:
@@ -49,9 +49,10 @@ def detect_cubes(bgr,k,camera_height=.5,min_area=25,camera_pitch=.95,camera_x=.1
     hsv=cv2.cvtColor(bgr,cv2.COLOR_BGR2HSV);detections=[]
     for color,bands in {'red':[(0,10),(170,179)],'green':[(35,85)],'blue':[(95,135)]}.items():
         mask=np.zeros(hsv.shape[:2],np.uint8)
-        # In this model the illuminated top is bright; vertical faces are darker.
+        # The lit top is around V=242. Antialiasing on side faces can reach
+        # V=170-180 and merge into the top contour, so exclude that fringe.
         # Pastel target zones have low saturation and do not enter this mask.
-        for low,high in bands:mask|=cv2.inRange(hsv,(low,100,170),(high,255,255))
+        for low,high in bands:mask|=cv2.inRange(hsv,(low,100,200),(high,255,255))
         mask=cv2.morphologyEx(mask,cv2.MORPH_OPEN,np.ones((3,3),np.uint8))
         contours,_=cv2.findContours(mask,cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_SIMPLE)
         for contour in contours:

@@ -1,0 +1,291 @@
+{
+  "state": "COMPLETE",
+  "delivered": [
+    "green",
+    "blue",
+    "red"
+  ],
+  "failures": [],
+  "elapsed_s": 180.66,
+  "events": [
+    {
+      "state": "WAITING_FOR_NAV2",
+      "color": null,
+      "elapsed_s": 0
+    },
+    {
+      "state": "MISSION_STARTED",
+      "color": null,
+      "elapsed_s": 0.0
+    },
+    {
+      "state": "NAVIGATE",
+      "color": "green",
+      "elapsed_s": 0.6,
+      "goal": [
+        0.247,
+        1.489,
+        -0.16
+      ]
+    },
+    {
+      "state": "ACQUIRE",
+      "color": "green",
+      "elapsed_s": 11.33
+    },
+    {
+      "state": "PUSH",
+      "color": "green",
+      "elapsed_s": 13.65,
+      "destination": [
+        4.75,
+        1.4
+      ]
+    },
+    {
+      "state": "PUSH_REACHED",
+      "color": "green",
+      "elapsed_s": 32.46,
+      "cube": [
+        4.617,
+        1.331
+      ]
+    },
+    {
+      "state": "VERIFY",
+      "color": "green",
+      "elapsed_s": 34.73
+    },
+    {
+      "state": "DELIVERY_CONFIRMED",
+      "color": "green",
+      "elapsed_s": 35.29,
+      "relative_error_m": [
+        -0.0979,
+        -0.0917
+      ],
+      "frames": 4
+    },
+    {
+      "state": "DELIVERED",
+      "color": "green",
+      "elapsed_s": 35.29,
+      "cube": [
+        4.62,
+        1.344
+      ]
+    },
+    {
+      "state": "TRANSIT",
+      "color": "green",
+      "elapsed_s": 35.89,
+      "next_color": "blue",
+      "waypoints": [
+        [
+          1.55,
+          -0.4
+        ],
+        [
+          0.4,
+          -0.42
+        ],
+        [
+          0.05,
+          0.0
+        ],
+        [
+          -0.95,
+          0.0
+        ],
+        [
+          -1.55,
+          -0.22
+        ],
+        [
+          -2.14,
+          -0.75
+        ],
+        [
+          -2.25,
+          -1.08
+        ],
+        [
+          -2.25,
+          -1.47
+        ]
+      ]
+    },
+    {
+      "state": "ACQUIRE",
+      "color": "blue",
+      "elapsed_s": 70.18
+    },
+    {
+      "state": "PUSH",
+      "color": "blue",
+      "elapsed_s": 72.66,
+      "destination": [
+        4.75,
+        0.2
+      ]
+    },
+    {
+      "state": "PUSH_REACHED",
+      "color": "blue",
+      "elapsed_s": 95.5,
+      "cube": [
+        4.639,
+        0.34
+      ]
+    },
+    {
+      "state": "VERIFY",
+      "color": "blue",
+      "elapsed_s": 97.76
+    },
+    {
+      "state": "DELIVERY_CONFIRMED",
+      "color": "blue",
+      "elapsed_s": 98.27,
+      "relative_error_m": [
+        -0.0847,
+        0.1
+      ],
+      "frames": 4
+    },
+    {
+      "state": "DELIVERED",
+      "color": "blue",
+      "elapsed_s": 98.27,
+      "cube": [
+        4.645,
+        0.327
+      ]
+    },
+    {
+      "state": "TRANSIT",
+      "color": "blue",
+      "elapsed_s": 98.87,
+      "next_color": "red",
+      "waypoints": [
+        [
+          1.55,
+          -0.4
+        ],
+        [
+          0.4,
+          -0.42
+        ],
+        [
+          0.05,
+          0.0
+        ],
+        [
+          -0.95,
+          0.0
+        ],
+        [
+          -1.55,
+          0.22
+        ],
+        [
+          -2.14,
+          0.75
+        ],
+        [
+          -2.25,
+          1.08
+        ],
+        [
+          -2.25,
+          1.47
+        ]
+      ]
+    },
+    {
+      "state": "ACQUIRE",
+      "color": "red",
+      "elapsed_s": 135.08
+    },
+    {
+      "state": "PUSH",
+      "color": "red",
+      "elapsed_s": 137.45,
+      "destination": [
+        4.02,
+        1.05
+      ]
+    },
+    {
+      "state": "PUSH_REACHED",
+      "color": "red",
+      "elapsed_s": 156.07,
+      "cube": [
+        3.968,
+        1.065
+      ]
+    },
+    {
+      "state": "NAVIGATE",
+      "color": "red",
+      "elapsed_s": 158.94,
+      "goal": [
+        3.935,
+        0.512,
+        1.494
+      ]
+    },
+    {
+      "state": "ACQUIRE",
+      "color": "red",
+      "elapsed_s": 165.08
+    },
+    {
+      "state": "PUSH",
+      "color": "red",
+      "elapsed_s": 167.25,
+      "destination": [
+        4.75,
+        2.6
+      ]
+    },
+    {
+      "state": "PUSH_REACHED",
+      "color": "red",
+      "elapsed_s": 177.88,
+      "cube": [
+        4.609,
+        2.536
+      ]
+    },
+    {
+      "state": "VERIFY",
+      "color": "red",
+      "elapsed_s": 180.2
+    },
+    {
+      "state": "DELIVERY_CONFIRMED",
+      "color": "red",
+      "elapsed_s": 180.66,
+      "relative_error_m": [
+        -0.1022,
+        -0.0813
+      ],
+      "frames": 4
+    },
+    {
+      "state": "DELIVERED",
+      "color": "red",
+      "elapsed_s": 180.66,
+      "cube": [
+        4.609,
+        2.548
+      ]
+    },
+    {
+      "state": "COMPLETE",
+      "color": "red",
+      "elapsed_s": 180.66
+    }
+  ]
+}

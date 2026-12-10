@@ -81,7 +81,7 @@ Doğrusal ölçümde odometri ve fiziksel hareket yaklaşık 0.3866 m eşleşmi�
 
 Son hedefe yaklaşırken aynı görüntüdeki küp ve pastel hedefin göreli konumu
 kullanılır; ortak TF öteleme hatası teslim kontrolünü etkilemez. Normal
-itiş 0.25 m/s; temasa yaklaşırken ve hedef yakınında hız düşürülür.
+itiş 0.40 m/s; temasa yaklaşırken ve hedef yakınında hız düşürülür.
 
 ## Sanal makinede yayın yükü
 
@@ -122,3 +122,28 @@ Ayar kaynağı: [Gazebo JointStatePublisher](https://gazebosim.org/api/sim/10/cl
 Resmi DDS yapılandırması: https://cyclonedds.io/docs/cyclonedds/latest/config/config_file_reference.html
 Yerel, sudo gerektirmeyen kurulum: `bash tools/install_middleware_local.sh`.
 Sistem kurulumu alternatifi: `sudo apt install ros-lyrical-rmw-cyclonedds-cpp`.
+
+## Kırmızı için teslim alanlarından uzak rota
+
+8 Aralık düzeltmesinde kırmızı için sağ koridor ara hedefleri (1.75, -0.55) ve
+(1.75, 0.75) oldu. Robot yeşilin solundan yukarı çıkar, ardından (2.35, 1.2)
+hedefine yönelir. Önceki çapraz son itiş teslim edilmiş yeşile temas edebiliyordu.
+Geometrik regresyon, itiş boyunca robot ayak izini ve küpün köşegen sınırını
+3 cm ek payla iki dolu hedef alanından ayrı tutar. Nav2 yaklaşma hareketleri
+bu geometrik testin kapsamı dışındadır ve Gazebo testiyle ayrıca değerlendirilir.
+
+Düz ve hizalı itiş 0.40 m/s; ilk temas yaklaşması en fazla 0.16 m/s,
+belirgin yön hatası varsa en fazla 0.20 m/s. Hedef yakınında 0.08/0.04 m/s
+sınırları korunur. Güvenli ara yaklaşma 0.65 m geriden başlar.
+
+Ara hedeflerde ani sıfır hız komutu yerine mesafeye bağlı fren profili uygulanır.
+0.40 m/s hızda 0.5 m/s² yavaşlama 0.16 m durma mesafesi gerektirir. Son yaklaşma
+0.06 m/s ile yapılır. Geri çekildikten sonra sonraki yaklaşma konumu seçilmeden
+önce küp üç kararlı kamera gözlemiyle yeniden edinilir; durmadan önceki önbellek
+konumuyla yeni manevra planlanmaz.
+
+Gerçek `red_side_fringe.png` hata karesinde V=170-180 yan yüzey kenarı üst
+yüzeye birleşerek 18 cm kareyi 24.7 cm dikdörtgen gibi gösteriyordu. Küp ve
+yön ipucu maskesinde V alt sınırı 200 yapıldı; üst yüzey yaklaşık V=242.
+Kare ölçüsü, alan ve kırpılma denetimleri gevşetilmedi. Gerçek kare artık
+18.0 x 17.9 cm üst yüzey olarak algılanır. Bu ayar mevcut aydınlatmaya bağlıdır.
